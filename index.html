@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>顯示卡效能對照報告 (上下分層大標題版)</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Microsoft JhengHei", Arial, sans-serif;
+            background-color: #fafbfc;
+            margin: 30px;
+            color: #333;
+        }
+        .report-container {
+            max-width: 1350px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 20px;
+            border: 1px solid #e1e4e8;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            border-radius: 6px;
+        }
+        .main-title {
+            text-align: center;
+            font-size: 22px;
+            font-weight: bold;
+            color: #000;
+            margin-bottom: 20px;
+            letter-spacing: 0.5px;
+        }
+        .control-board {
+            background-color: #f8f9fa;
+            padding: 15px 20px;
+            border: 1px solid #c0c0c0;
+            border-bottom: none;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            border-radius: 4px 4px 0 0;
+        }
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 12px;
+            border-radius: 4px;
+        }
+        .group-vga1 { background-color: #f2f6fc; border-left: 4px solid #4dabf7; }
+        .group-vga2 { background-color: #f4fbf0; border-left: 4px solid #40c057; }
+        .control-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .control-board label {
+            font-weight: bold;
+            font-size: 13px;
+            color: #495057;
+            min-width: 80px;
+        }
+        .gpu-select {
+            flex: 1;
+            padding: 6px 10px;
+            font-size: 13px;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            background-color: #fff;
+            color: #212529;
+            outline: none;
+        }
+        .gpu-select:focus {
+            border-color: #4dabf7;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            background-color: #fff;
+            margin-bottom: 20px;
+        }
+        th, td {
+            border: 1px solid #c0c0c0;
+            padding: 10px 8px;
+            text-align: center;
+            vertical-align: middle;
+        }
+        .category-title {
+            background-color: #fdf2cc;
+            font-weight: bold;
+            color: #000;
+            font-size: 13.5px;
+        }
+        .metrics-header {
+            background-color: #f2f2f2;
+            font-weight: bold;
+            color: #444;
+        }
+        .vga1-row { background-color: #dce6f1; }
+        .vga2-row { background-color: #e2efda; }
+        .gap-row {
+            background-color: #fff2cc;
+            font-weight: bold;
+        }
+        .text-left-align {
+            text-align: left;
+            padding-left: 15px;
+            font-weight: bold;
+        }
+        .sub-desc {
+            font-size: 11.5px;
+            color: #555;
+            font-weight: normal;
+            display: block;
+            margin-top: 2px;
+        }
+        .product-blue-txt {
+            color: #0000ff; 
+            text-align: left;
+            padding-left: 10px;
+            font-weight: bold;
+        }
+        .lead-positive { color: #2b8a3e; font-weight: bold; }
+        .lead-negative { color: #c92a2a; font-weight: bold; }
+        
+        /* 區隔線與大標題專屬樣式 */
+        .section-divider td {
+            border: none;
+            background-color: #fafbfc;
+            height: 35px; /* 上下半部的留白距離 */
+        }
+        .hardware-main-title {
+            background-color: #2c3e50; /* 質感深藏青色 */
+            color: #ffffff;
+            font-size: 17px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            padding: 12px 0;
+            border: 1px solid #2c3e50;
+        }
+        
+        .note-section {
+            background-color: #fdfaf2;
+            border-left: 4px solid #ffc107;
+            padding: 12px 16px;
+            font-size: 12.5px;
+            color: #614c1b;
+            line-height: 1.6;
+            border-radius: 0 4px 4px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="report-container">
+    <div class="main-title">Performance comparison</div>
+
+    <div class="control-board">
+        <div class="control-group group-vga1">
+            <div class="control-row">
+                <label>VGA1 廠牌：</label>
+                <select id="vga1-brand" class="gpu-select" onchange="onBrandChange('vga1')">
+                    <option value="Nvidia" selected>Nvidia</option>
+                    <option value="AMD">AMD</option>
+                </select>
+            </div>
+            <div class="control-row">
+                <label>晶片系列：</label>
+                <select id="vga1-chip" class="gpu-select" onchange="onChipChange('vga1')"></select>
+            </div>
+            <div class="control-row">
+                <label>產品名稱：</label>
+                <select id="vga1-product" class="gpu-select" onchange="updateTableData()"></select>
+            </div>
+        </div>
+
+        <div class="control-group group-vga2">
+            <div class="control-row">
+                <label>VGA2 廠牌：</label>
+                <select id="vga2-brand" class="gpu-select" onchange="onBrandChange('vga2')">
+                    <option value="Nvidia" selected>Nvidia</option>
+                    <option value="AMD">AMD</option>
+                </select>
+            </div>
+            <div class="control-row">
+                <label>晶片系列：</label>
+                <select id="vga2-chip" class="gpu-select" onchange="onChipChange('vga2')"></select>
+            </div>
+            <div class="control-row">
+                <label>產品名稱：</label>
+                <select id="vga2-product" class="gpu-select" onchange="updateTableData()"></select>
+            </div>
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr class="category-title" style="background-color: #f2f2f2;">
+                <td colspan="2" style="width: 22%;">跑分項目 (Benchmark)</td>
+                <td colspan="2" style="width: 19.5%;">3DMark11-Entry</td>
+                <td colspan="2" style="width: 19.5%;">3DMark11-Extreme</td>
+                <td colspan="2" style="width: 19.5%;">3DMark-Fire Strike Ultra</td>
+                <td colspan="2" style="width: 19.5%;">3DMark11-Performance</td>
+            </tr>
+            <tr class="metrics-header">
+                <td colspan="2">數據指標 (Metrics)</td>
+                <td>3DMark Score</td>
+                <td>Graphics Score</td>
+                <td>3DMark Score</td>
+                <td>Graphics Score</td>
+                <td>3DMark Score</td>
+                <td>Graphics Score</td>
+                <td>3DMark Score</td>
+                <td>Graphics Score</td>
+            </tr>
+        </thead>
+        <tbody>
+            <tr class="vga1-row">
+                <td colspan="2" class="text-left-align">
+                    VGA1 <span id="vga1-table-brand">(Nvidia)</span>
+                    <span class="sub-desc" id="vga1-row-name">-</span>
+                </td>
+                <td id="vga1-m1">-</td><td id="vga1-m2">-</td>
+                <td id="vga1-m3">-</td><td id="vga1-m4">-</td>
+                <td id="vga1-m5">-</td><td id="vga1-m6">-</td>
+                <td id="vga1-m7">-</td><td id="vga1-m8">-</td>
+            </tr>
+            <tr class="vga2-row">
+                <td colspan="2" class="text-left-align">
+                    VGA2 <span id="vga2-table-brand">(Nvidia)</span>
+                    <span class="sub-desc" id="vga2-row-name">-</span>
+                </td>
+                <td id="vga2-m1">-</td><td id="vga2-m2">-</td>
+                <td id="vga2-m3">-</td><td id="vga2-m4">-</td>
+                <td id="vga2-m5">-</td><td id="vga2-m6">-</td>
+                <td id="vga2-m7">-</td><td id="vga2-m8">-</td>
+            </tr>
+            <tr class="gap-row">
+                <td colspan="2" class="text-left-align">Benchmark Score Gap (VGA1比VGA2領先%)</td>
+                <td id="gap-m1">-</td><td id="gap-m2">-</td>
+                <td id="gap-m3">-</td><td id="gap-m4">-</td>
+                <td id="gap-m5">-</td><td id="gap-m6">-</td>
+                <td id="gap-m7">-</td><td id="gap-m8">-</td>
+            </tr>
+
+            <tr class="section-divider">
+                <td colspan="10"></td>
+            </tr>
+            <tr>
+                <td colspan="10" class="hardware-main-title">
+                    Graphic Card Hardware Specifications
+                </td>
+            </tr>
+            
+            <tr class="category-title" style="background-color: #fdf2cc;">
+                <td style="width: 4%;">VGA</td>
+                <td style="width: 18%;">Product Name</td>
+                <td colspan="2">Core Clock<br>(Base/Boost)</td>
+                <td colspan="2">Memory Clock<br>(Memory data rate)</td>
+                <td>Memory Type</td>
+                <td>Memory Size</td>
+                <td>Memory Interface</td>
+                <td>Test Driver</td>
+            </tr>
+            
+            <tr class="vga1-row">
+                <td style="font-weight: bold;">VGA1</td>
+                <td id="vga1-spec-name" class="product-blue-txt">-</td>
+                <td colspan="2" id="vga1-core">-</td>
+                <td colspan="2" id="vga1-memclock">-</td>
+                <td id="vga1-type">-</td>
+                <td id="vga1-size">-</td>
+                <td id="vga1-interface">-</td>
+                <td id="vga1-driver">-</td>
+            </tr>
+            <tr class="vga2-row">
+                <td style="font-weight: bold;">VGA2</td>
+                <td id="vga2-spec-name" class="product-blue-txt">-</td>
+                <td colspan="2" id="vga2-core">-</td>
+                <td colspan="2" id="vga2-memclock">-</td>
+                <td id="vga2-type">-</td>
+                <td id="vga2-size">-</td>
+                <td id="vga2-interface">-</td>
+                <td id="vga2-driver">-</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="note-section">
+        <strong>💡 版面更新提示：</strong><br>
+        加入了上下半部的留白斷行以及深色全幅大標題（Dashboard 樣式），讓跑分資料與硬體規格的對照能產生更清晰的視覺層次。
+    </div>
+</div>
+
+<script>
+    const gpuDatabase = {
+        "Nvidia": {
+            "RTX 5090": {
+                "RTX 5090 32G SUPRIM LIQUID SOC (NV530MH.111)(Silent)": {
+                    scores: [31000, 32000, 31567, 32323, 30546, 38462, 15324, 16164],
+                    core: "2017/2512", mem: "14001MHz(28Gbps)", type: "GDDR7", size: "32G", interface: "512bit", driver: "572.16"
+                },
+                "RTX 5090 32G SUPRIM LIQUID SOC (NV530MH.101)(GAMING)": {
+                    scores: [22700, 22800, 22700, 22800, 22700, 22800, 22700, 22800],
+                    core: "2017/2565", mem: "14001MHz(28Gbps)", type: "GDDR7", size: "32G", interface: "512bit", driver: "572.16"
+                },
+                "RTX 5090 32G SUPRIM SOC (NV530MH.132)(Silent)": {
+                    scores: [30800, 31800, 31300, 32100, 30200, 37900, 15100, 15900],
+                    core: "2017/2512", mem: "14001MHz(28Gbps)", type: "GDDR7", size: "32G", interface: "512bit", driver: "572.16"
+                },
+                "RTX 5090 32G SUPRIM SOC (NV530MH.122)(GAMING)": {
+                    scores: [31100, 32150, 31650, 32450, 30700, 38600, 15400, 16250],
+                    core: "2017/2565", mem: "14001MHz(28Gbps)", type: "GDDR7", size: "32G", interface: "512bit", driver: "572.16"
+                },
+                "RTX 5090 32G VANGUARD SOC (NV530MH.151)(Silent)": {
+                    scores: [30900, 31900, 31400, 32200, 30400, 38100, 15200, 16000],
+                    core: "2017/2512", mem: "14001MHz(28Gbps)", type: "GDDR7", size: "32G", interface: "512bit", driver: "572.16"
+                },
+                "RTX 5090 32G GAMING TRIO OC (NV530MH.171)(Silent)": {
+                    scores: [30500, 31400, 30900, 31700, 29800, 37200, 14900, 15600],
+                    core: "2017/2482", mem: "14001MHz(28Gbps)", type: "GDDR7", size: "32G", interface: "512bit", driver: "572.16"
+                },
+                "RTX 5090 32G VENTUS 3X OC (NV530MH.180)(572.16)": {
+                    scores: [30100, 31000, 30500, 31200, 29200, 36500, 14600, 15200],
+                    core: "2017/2437", mem: "14001MHz(28Gbps)", type: "GDDR7", size: "32G", interface: "512bit", driver: "572.16"
+                },
+                "RTX 5090 32G VENTUS 3X (NV530MH.190)": {
+                    scores: [29800, 30600, 30100, 30800, 28800, 35900, 14300, 14900],
+                    core: "2017/2407", mem: "14001MHz(28Gbps)", type: "GDDR7", size: "32G", interface: "512bit", driver: "572.16"
+                },
+                "RTX 5090 32G VENTUS 3X OC (NV530MH.180)(572.60)": {
+                    scores: [30150, 31050, 30550, 31250, 29250, 36600, 14650, 15250],
+                    core: "2017/2437", mem: "14000MHz(28Gbps)", type: "GDDR7", size: "32G", interface: "512bit", driver: "572.60"
+                },
+                "RTX 5090 32G VENTUS 3X OC (NV530MH.181)": {
+                    scores: [30200, 31100, 30600, 31300, 29300, 36700, 14700, 15300],
+                    core: "2017/2437", mem: "14001MHz(28Gbps)", type: "GDDR7", size: "32G", interface: "512bit", driver: "572.16"
+                }
+            },
+            "RTX 5080": {
+                "RTX 5080 16G SHADOW 3X OC (NV531MH.1P0)": {
+                    scores: [21500, 22100, 21800, 22400, 21000, 24500, 11200, 11900],
+                    core: "2200/2610", mem: "13500MHz(26Gbps)", type: "GDDR7", size: "16G", interface: "256bit", driver: "572.16"
+                },
+                "RTX 5080 16G VENTUS 3X OC PLUS (NV531MH.101)": {
+                    scores: [21300, 21900, 21600, 22100, 20700, 24100, 11000, 11650],
+                    core: "2200/2595", mem: "13500MHz(26Gbps)", type: "GDDR7", size: "16G", interface: "256bit", driver: "572.16"
+                },
+                "RTX 5080 16G VENTUS 3X OC (NV531MH.1M0)": {
+                    scores: [21200, 21800, 21500, 22000, 20500, 23900, 10900, 11550],
+                    core: "2200/2580", mem: "13500MHz(26Gbps)", type: "GDDR7", size: "16G", interface: "256bit", driver: "572.16"
+                },
+                "RTX 5080 16G EXPERT OC (NV531MH.1R0)": {
+                    scores: [21800, 22400, 22100, 22700, 21300, 24900, 11400, 12100],
+                    core: "2200/2625", mem: "13500MHz(26Gbps)", type: "GDDR7", size: "16G", interface: "256bit", driver: "572.16"
+                },
+                "RTX 5080 (PNY)": {
+                    scores: [21000, 21600, 21300, 21800, 20200, 23500, 10700, 11300],
+                    core: "2200/2550", mem: "13500MHz(26Gbps)", type: "GDDR7", size: "16G", interface: "256bit", driver: "572.16"
+                }
+            }
+        },
+        "AMD": {
+            "RX 9900 XTX": {
+                "Radeon RX 9900 XTX 24G Liquid Edition": {
+                    scores: [28500, 29000, 28000, 29200, 27500, 31000, 13800, 14200],
+                    core: "2300/2700", mem: "16000MHz(20Gbps)", type: "GDDR6", size: "24G", interface: "384bit", driver: "Adrenaline 26.3"
+                },
+                "Radeon RX 9900 XTX 24G GAMING OC": {
+                    scores: [27800, 28200, 27300, 28400, 26800, 29900, 13200, 13600],
+                    core: "2200/2600", mem: "16000MHz(20Gbps)", type: "GDDR6", size: "24G", interface: "384bit", driver: "Adrenaline 26.3"
+                }
+            },
+            "RX 9800 XT": {
+                "Radeon RX 9800 XT 16G NITRO+": {
+                    scores: [20500, 21000, 19800, 20400, 18500, 21000, 9900, 10400],
+                    core: "2400/2800", mem: "16000MHz(20Gbps)", type: "GDDR6", size: "16G", interface: "256bit", driver: "Adrenaline 26.3"
+                }
+            }
+        }
+    };
+
+    function onBrandChange(target) {
+        const brand = document.getElementById(`${target}-brand`).value;
+        const chipSelect = document.getElementById(`${target}-chip`);
+        
+        chipSelect.innerHTML = "";
+        
+        const chips = Object.keys(gpuDatabase[brand]);
+        chips.forEach(chipName => {
+            const opt = document.createElement("option");
+            opt.value = chipName;
+            opt.textContent = chipName;
+            chipSelect.appendChild(opt);
+        });
+
+        onChipChange(target);
+    }
+
+    function onChipChange(target) {
+        const brand = document.getElementById(`${target}-brand`).value;
+        const chip = document.getElementById(`${target}-chip`).value;
+        const productSelect = document.getElementById(`${target}-product`);
+        
+        productSelect.innerHTML = "";
+        
+        const products = Object.keys(gpuDatabase[brand][chip]);
+        products.forEach(prodName => {
+            const opt = document.createElement("option");
+            opt.value = prodName;
+            opt.textContent = prodName;
+            productSelect.appendChild(opt);
+        });
+
+        if (target === 'vga2' && brand === 'Nvidia' && chip === 'RTX 5090' && products.length > 1) {
+            productSelect.selectedIndex = 1;
+        }
+
+        updateTableData();
+    }
+
+    function updateTableData() {
+        const v1B = document.getElementById("vga1-brand").value;
+        const v1C = document.getElementById("vga1-chip").value;
+        const v1P = document.getElementById("vga1-product").value;
+
+        const v2B = document.getElementById("vga2-brand").value;
+        const v2C = document.getElementById("vga2-chip").value;
+        const v2P = document.getElementById("vga2-product").value;
+
+        const v1Data = gpuDatabase[v1B]?.[v1C]?.[v1P];
+        const v2Data = gpuDatabase[v2B]?.[v2C]?.[v2P];
+
+        if (!v1Data || !v2Data) return;
+
+        // 更新上半部跑分區
+        document.getElementById("vga1-table-brand").innerText = `(${v1B})`;
+        document.getElementById("vga2-table-brand").innerText = `(${v2B})`;
+        document.getElementById("vga1-row-name").innerText = v1P;
+        document.getElementById("vga2-row-name").innerText = v2P;
+
+        for (let i = 0; i < 8; i++) {
+            const s1 = v1Data.scores[i];
+            const s2 = v2Data.scores[i];
+
+            document.getElementById(`vga1-m${i+1}`).innerText = s1.toLocaleString();
+            document.getElementById(`vga2-m${i+1}`).innerText = s2.toLocaleString();
+
+            const gapRatio = (s1 - s2) / s2;
+            const gapPercent = (gapRatio * 100).toFixed(2);
+            const gapTd = document.getElementById(`gap-m${i+1}`);
+
+            if (gapRatio >= 0) {
+                gapTd.innerText = `+${gapPercent}%`;
+                gapTd.className = "lead-positive";
+            } else {
+                gapTd.innerText = `${gapPercent}%`;
+                gapTd.className = "lead-negative";
+            }
+        }
+
+        // 更新下半部 (橫向規格表)
+        document.getElementById("vga1-spec-name").innerText = v1P;
+        document.getElementById("vga1-core").innerText = v1Data.core;
+        document.getElementById("vga1-memclock").innerText = v1Data.mem;
+        document.getElementById("vga1-type").innerText = v1Data.type;
+        document.getElementById("vga1-size").innerText = v1Data.size;
+        document.getElementById("vga1-interface").innerText = v1Data.interface;
+        document.getElementById("vga1-driver").innerText = v1Data.driver;
+
+        document.getElementById("vga2-spec-name").innerText = v2P;
+        document.getElementById("vga2-core").innerText = v2Data.core;
+        document.getElementById("vga2-memclock").innerText = v2Data.mem;
+        document.getElementById("vga2-type").innerText = v2Data.type;
+        document.getElementById("vga2-size").innerText = v2Data.size;
+        document.getElementById("vga2-interface").innerText = v2Data.interface;
+        document.getElementById("vga2-driver").innerText = v2Data.driver;
+    }
+
+    window.onload = function() {
+        onBrandChange('vga1');
+        onBrandChange('vga2');
+    };
+</script>
+
+</body>
+</html>
